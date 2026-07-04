@@ -3,6 +3,8 @@ import { defaultWeights } from './core/rules';
 import type { FromWorker, ToWorker } from './worker/protocol';
 import type { GenConfig } from './core/random';
 import { drawPianoRoll } from './ui/pianoRoll';
+import { FitnessChart } from './ui/fitnessChart';
+import { renderViolationTable } from './ui/violationTable';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -10,6 +12,9 @@ const startBtn = $<HTMLButtonElement>('startBtn');
 const pauseBtn = $<HTMLButtonElement>('pauseBtn');
 const status = $('status');
 const pianoroll = $<HTMLCanvasElement>('pianoroll');
+const chartCanvas = $<HTMLCanvasElement>('chart');
+const violationsEl = $('violations');
+const chart = new FitnessChart();
 
 const worker = new Worker('evolution.worker.js');
 const send = (m: ToWorker) => worker.postMessage(m);
@@ -37,6 +42,9 @@ function onSnapshot(stats: GenerationStats): void {
   latestStats = stats;
   status.textContent = `gen ${stats.generation} — best ${stats.bestScore.toFixed(1)}, mean ${stats.meanScore.toFixed(1)}`;
   drawPianoRoll(pianoroll, stats.best);
+  chart.push(stats.bestScore, stats.meanScore);
+  chart.draw(chartCanvas);
+  renderViolationTable(violationsEl, stats.byRule);
 }
 
 worker.onmessage = (e: MessageEvent<FromWorker>) => {
@@ -44,6 +52,7 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
 };
 
 startBtn.onclick = () => {
+  chart.reset();
   send({
     type: 'start',
     genConfig: readGenConfig(),
