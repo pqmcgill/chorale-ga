@@ -54,3 +54,39 @@ test('chromatic cluster is nonharmonic', () => {
   expect(a.nonharmonic).toBe(true);
   expect(a.root).toBeNull();
 });
+
+test('vii°7 fully diminished seventh in A minor', () => {
+  const a = ann1([77, 74, 59, 44], Am); // F5 D5 B3 G#2, pcs G#,B,D,F
+  expect(a.degree).toBe(7);
+  expect(a.quality).toBe('dim7');
+  expect(a.roman).toBe('vii°7');
+  expect(a.inversion).toBe(0);
+  expect(a.nonharmonic).toBe(false);
+});
+
+test('iiø7 half-diminished seventh in A minor', () => {
+  const a = ann1([81, 74, 65, 47], Am); // A5 D5 F4 B2, pcs B,D,F,A
+  expect(a.degree).toBe(2);
+  expect(a.quality).toBe('halfdim7');
+  expect(a.roman).toBe('iiø7');
+  expect(a.inversion).toBe(0);
+  expect(a.nonharmonic).toBe(false);
+});
+
+test('III+ augmented triad in A minor', () => {
+  const a = ann1([76, 68, 60, 48], Am); // E5 G#4 C4 C3, pcs C,E,G#
+  expect(a.degree).toBe(3);
+  expect(a.quality).toBe('aug');
+  expect(a.roman).toBe('III+');
+  expect(a.inversion).toBe(0);
+  expect(a.nonharmonic).toBe(false);
+});
+
+test('V7 seventh-chord third inversion in C major', () => {
+  const a = ann1([74, 71, 67, 53], C); // D5 B4 G4 F3, pcs F,G,B,D
+  expect(a.degree).toBe(5);
+  expect(a.quality).toBe('dom7');
+  expect(a.inversion).toBe(3);
+  expect(a.roman).toBe('V7');
+  expect(a.nonharmonic).toBe(false);
+});
