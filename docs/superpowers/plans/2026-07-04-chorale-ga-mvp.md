@@ -1805,12 +1805,24 @@ const CFG: GenConfig = {
 };
 const RATES: MutationRates = { nudge: 1, rerandomize: 0.5, revoice: 0.5 }; // aggressive for testing
 
-test('tournament returns the index with the lowest score among picks', () => {
+test('tournament picks the lowest score among its sampled contestants', () => {
+  const scores = [50, 10, 40, 30];
+  // stub RNG yielding picks 0, 3, 2 -> scores 50, 30, 40 -> winner index 3
+  // (tournament samples WITH replacement, so a seeded-RNG "always finds the
+  // global best" assertion would be flaky by construction)
+  const seq = [0.0, 0.9, 0.6];
+  let i = 0;
+  const rng = () => seq[i++ % seq.length];
+  expect(tournament(scores, 3, rng)).toBe(3);
+});
+
+test('tournament always returns a valid index', () => {
   const rng = mulberry32(3);
   const scores = [50, 10, 40, 30];
-  for (let i = 0; i < 20; i++) {
-    const w = tournament(scores, 4, rng); // k = population size -> always the global best
-    expect(w).toBe(1);
+  for (let t = 0; t < 50; t++) {
+    const w = tournament(scores, 3, rng);
+    expect(w).toBeGreaterThanOrEqual(0);
+    expect(w).toBeLessThan(4);
   }
 });
 
