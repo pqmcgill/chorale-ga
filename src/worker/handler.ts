@@ -11,15 +11,18 @@ export function createHandler(
   let engine: Engine | null = null;
   let running = false;
   let lastPost = -Infinity;
+  // Epoch token: every start/pause/resume bumps it, so a tick scheduled
+  // before a state change dies instead of running as a second parallel chain.
+  let epoch = 0;
 
-  const tick = () => {
-    if (!running || !engine) return;
+  const makeTick = (e: number) => (): void => {
+    if (e !== epoch || !running || !engine) return;
     const stats = engine.step();
     if (now() - lastPost >= THROTTLE_MS) {
       post({ type: 'snapshot', stats });
       lastPost = now();
     }
-    schedule(tick);
+    schedule(makeTick(e));
   };
 
   return (msg: ToWorker) => {
@@ -28,15 +31,18 @@ export function createHandler(
         engine = new Engine(msg.genConfig, msg.gaConfig, msg.weights, msg.seed);
         running = true;
         lastPost = -Infinity;
-        schedule(tick);
+        epoch++;
+        schedule(makeTick(epoch));
         break;
       case 'pause':
         running = false;
+        epoch++;
         break;
       case 'resume':
         if (engine && !running) {
           running = true;
-          schedule(tick);
+          epoch++;
+          schedule(makeTick(epoch));
         }
         break;
       case 'setWeights':

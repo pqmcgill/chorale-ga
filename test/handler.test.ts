@@ -62,3 +62,17 @@ test('pause stops scheduling; resume restarts', () => {
   h.tick(300);
   expect(h.posted.length).toBeGreaterThan(before);
 });
+
+test('rapid pause/resume does not double the tick chain', () => {
+  const h = makeHarness();
+  h.handler(START);
+  h.tick(10); // gen 1 runs and reschedules itself
+  h.handler({ type: 'pause' });
+  h.handler({ type: 'resume' }); // stale tick still queued alongside the new one
+  expect(h.queue.length).toBe(2);
+  h.tick(300); // stale tick fires: must die without stepping or rescheduling
+  h.tick(300); // fresh tick fires: next generation
+  expect(h.queue.length).toBe(1); // exactly one live chain remains
+  const gens = h.posted.map((m) => m.stats.generation);
+  expect(gens).toEqual([...new Set(gens)]); // no parallel generation stream
+});
