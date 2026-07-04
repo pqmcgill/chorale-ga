@@ -26,6 +26,13 @@ test('badDoubling flags doubled leading tone', () => {
   expect(vs.some((v) => v.amount === 2)).toBe(true);
 });
 
+test('badDoubling flags doubled non-leading-tone third at 0.5', () => {
+  // IV in C major with doubled third A: F5 A4 A3 F2
+  const vs = badDoubling(input([[77, 69, 57, 41]]));
+  expect(vs.some((v) => v.amount === 0.5)).toBe(true);
+  expect(vs.some((v) => v.amount === 2)).toBe(false);
+});
+
 test('incompleteTriad flags missing fifth', () => {
   const vs = incompleteTriad(input([[72, 64, 60, 48]])); // C E C C
   expect(vs.length).toBe(1);
