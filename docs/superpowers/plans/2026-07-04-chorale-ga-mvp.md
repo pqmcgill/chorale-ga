@@ -2305,6 +2305,20 @@ test('pause stops scheduling; resume restarts', () => {
   h.tick(300);
   expect(h.posted.length).toBeGreaterThan(before);
 });
+
+test('rapid pause/resume does not double the tick chain', () => {
+  const h = makeHarness();
+  h.handler(START);
+  h.tick(10); // gen 1 runs and reschedules itself
+  h.handler({ type: 'pause' });
+  h.handler({ type: 'resume' }); // stale tick still queued alongside the new one
+  expect(h.queue.length).toBe(2);
+  h.tick(300); // stale tick fires: must die without stepping or rescheduling
+  h.tick(300); // fresh tick fires: next generation
+  expect(h.queue.length).toBe(1); // exactly one live chain remains
+  const gens = h.posted.map((m) => m.stats.generation);
+  expect(gens).toEqual([...new Set(gens)]); // no parallel generation stream
+});
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -2345,15 +2359,18 @@ export function createHandler(
   let engine: Engine | null = null;
   let running = false;
   let lastPost = -Infinity;
+  // Epoch token: every start/pause/resume bumps it, so a tick scheduled
+  // before a state change dies instead of running as a second parallel chain.
+  let epoch = 0;
 
-  const tick = () => {
-    if (!running || !engine) return;
+  const makeTick = (e: number) => (): void => {
+    if (e !== epoch || !running || !engine) return;
     const stats = engine.step();
     if (now() - lastPost >= THROTTLE_MS) {
       post({ type: 'snapshot', stats });
       lastPost = now();
     }
-    schedule(tick);
+    schedule(makeTick(e));
   };
 
   return (msg: ToWorker) => {
@@ -2362,15 +2379,18 @@ export function createHandler(
         engine = new Engine(msg.genConfig, msg.gaConfig, msg.weights, msg.seed);
         running = true;
         lastPost = -Infinity;
-        schedule(tick);
+        epoch++;
+        schedule(makeTick(epoch));
         break;
       case 'pause':
         running = false;
+        epoch++;
         break;
       case 'resume':
         if (engine && !running) {
           running = true;
-          schedule(tick);
+          epoch++;
+          schedule(makeTick(epoch));
         }
         break;
       case 'setWeights':
