@@ -42,8 +42,9 @@ test('diminished vii triad is lower-case with degree sign', () => {
 });
 
 test('V in harmonic minor is major (raised leading tone)', () => {
-  const a = ann1([76, 71, 64, 52], Am); // E5 B4 E4 E3 -> incomplete E, no G#: missing third -> no match
-  expect(a.nonharmonic).toBe(true);
+  const a = ann1([76, 71, 64, 52], Am); // E5 B4 E4 E3 -> root+fifth only, no G#: incomplete V
+  expect(a.degree).toBe(5);
+  expect(a.quality).toBe('maj');
   const b = ann1([76, 68, 59, 52], Am); // E5 G#4 B3 E3
   expect(b.degree).toBe(5);
   expect(b.quality).toBe('maj');

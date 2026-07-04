@@ -87,9 +87,13 @@ export function annotateSlices(slices: Slice[], key: Key): Annotation[] {
     for (const cand of candidates) {
       const covers = slicePcs.every((p) => cand.pcs.includes(p));
       if (!covers) continue;
-      if (!slicePcs.includes(cand.pcs[0]) || !slicePcs.includes(cand.pcs[1])) continue;
+      const hasRoot = slicePcs.includes(cand.pcs[0]);
+      const hasThird = slicePcs.includes(cand.pcs[1]);
+      const hasFifth = slicePcs.includes(cand.pcs[2]);
+      if (!hasRoot || !(hasThird || hasFifth)) continue;
+      const missingThird = hasThird ? 0 : 1;
       const exact = cand.pcs.every((p) => slicePcs.includes(p)) ? 0 : 1;
-      const rank = exact * 100 + cand.pcs.length * 10 + cand.degree;
+      const rank = missingThird * 1000 + exact * 100 + cand.pcs.length * 10 + cand.degree;
       if (rank < bestRank) {
         bestRank = rank;
         best = cand;

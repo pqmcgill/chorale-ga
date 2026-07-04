@@ -40,8 +40,12 @@ export const incompleteTriad: RuleFn = ({ slices, anns }) => {
   const out: Violation[] = [];
   anns.forEach((a, i) => {
     if (a.nonharmonic || a.root === null || a.quality === null) return;
+    const thirdPc = ic(a.root + (a.quality.startsWith('maj') || a.quality === 'dom7' || a.quality === 'aug' ? 4 : 3));
     const fifthPc = ic(a.root + (a.quality === 'dim' || a.quality === 'halfdim7' || a.quality === 'dim7' ? 6 : a.quality === 'aug' ? 8 : 7));
     const pcs = new Set(slices[i].midi.filter((m) => m >= 0).map(pc));
+    if (!pcs.has(thirdPc)) {
+      out.push({ rule: 'incompleteTriad', slice: i, voices: [], amount: 1, note: 'chord missing its third' });
+    }
     if (!pcs.has(fifthPc)) {
       out.push({ rule: 'incompleteTriad', slice: i, voices: [], amount: 0.5, note: 'chord missing its fifth' });
     }

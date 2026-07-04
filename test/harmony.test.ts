@@ -39,6 +39,12 @@ test('incompleteTriad flags missing fifth', () => {
   expect(vs[0].amount).toBe(0.5);
 });
 
+test('incompleteTriad flags missing third', () => {
+  const vs = incompleteTriad(input([[72, 67, 60, 48]])); // C G C C
+  expect(vs.length).toBe(1);
+  expect(vs[0].amount).toBe(1);
+});
+
 test('retrogression flags V->IV but not IV->V', () => {
   const vToIv = input([[74, 67, 59, 43], [72, 65, 57, 41]]); // V then IV
   expect(retrogression(vToIv).length).toBe(1);
