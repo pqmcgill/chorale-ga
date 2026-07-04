@@ -1,0 +1,17 @@
+{
+  "name": "chorale-ga",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "bun build.js",
+    "dev": "bun build.js && bun serve.js",
+    "start": "bun serve.js",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/bun": "^1.1.0"
+  }
+}
