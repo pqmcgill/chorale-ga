@@ -21,10 +21,10 @@ const playBtn = $<HTMLButtonElement>('playBtn');
 const stopBtn = $<HTMLButtonElement>('stopBtn');
 const player = new Player();
 
-const worker = new Worker('evolution.worker.js');
+const worker = new Worker('evolution.worker.js', { type: 'module' });
 const send = (m: ToWorker) => worker.postMessage(m);
 
-export let latestStats: GenerationStats | null = null;
+let latestStats: GenerationStats | null = null;
 let weights = defaultWeights();
 let paused = false;
 
@@ -47,7 +47,7 @@ function onSnapshot(stats: GenerationStats): void {
   latestStats = stats;
   status.textContent = `gen ${stats.generation} — best ${stats.bestScore.toFixed(1)}, mean ${stats.meanScore.toFixed(1)}`;
   drawPianoRoll(pianoroll, stats.best);
-  chart.push(stats.bestScore, stats.meanScore);
+  chart.push(stats.generation, stats.bestScore, stats.meanScore);
   chart.draw(chartCanvas);
   renderViolationTable(violationsEl, stats.byRule);
   playBtn.disabled = false;
@@ -86,7 +86,7 @@ pauseBtn.onclick = () => {
   pauseBtn.textContent = paused ? 'Resume' : 'Pause';
 };
 
-export function setWeights(w: Record<string, number>): void {
+function setWeights(w: Record<string, number>): void {
   weights = w;
   send({ type: 'setWeights', weights: w });
 }

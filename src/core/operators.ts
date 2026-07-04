@@ -38,8 +38,7 @@ export function mutateChorale(c: Chorale, rates: MutationRates, rng: RNG): Chora
     if (rng() < rates.nudge) {
       const v = randInt(rng, 0, 3);
       const cur = getBeatPitches(child, beat)[v];
-      let steps = randInt(rng, -2, 2);
-      if (steps === 0) steps = 1;
+      const steps = (rng() < 0.5 ? -1 : 1) * randInt(rng, 1, 2);
       setBeatPitch(child, v, beat, neighborScaleTone(child.key, cur, steps, VOICE_RANGES[v]));
     }
     if (rng() < rates.rerandomize) {

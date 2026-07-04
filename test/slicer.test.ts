@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { sliceChorale } from '../src/core/slicer';
 import { fromBeats, type Chorale, type Key } from '../src/core/types';
 

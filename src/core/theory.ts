@@ -22,7 +22,7 @@ export function degreeOfPc(p: number, key: Key): number | null {
 }
 
 export function isDiatonicMidi(midi: number, key: Key): boolean {
-  return degreeOfPc(pc(midi), key) !== null;
+  return degreeOfPc(midi, key) !== null;
 }
 
 export function tonicPc(key: Key): number {

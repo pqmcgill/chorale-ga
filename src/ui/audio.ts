@@ -22,7 +22,6 @@ export function noteEvents(c: Chorale): NoteEvent[] {
     slotTime.push(s / spb + offset);
     if (breathAfterSlot.has(s)) offset += 1;
   }
-  const endTime = (s: number) => (s < totalSlots ? slotTime[s] : totalSlots / spb + offset);
 
   const out: NoteEvent[] = [];
   for (let v = 0; v < 4; v++) {

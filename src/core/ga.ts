@@ -56,7 +56,7 @@ export class Engine {
     while (next.length < this.pop.length) {
       const p1 = this.pop[tournament(scores, this.gaCfg.tournamentK, this.rng)];
       const p2 = this.pop[tournament(scores, this.gaCfg.tournamentK, this.rng)];
-      const base = this.rng() < this.gaCfg.crossoverRate ? crossoverBeats(p1, p2, this.rng) : cloneChorale(p1);
+      const base = this.rng() < this.gaCfg.crossoverRate ? crossoverBeats(p1, p2, this.rng) : p1;
       next.push(mutateChorale(base, this.gaCfg.rates, this.rng));
     }
 

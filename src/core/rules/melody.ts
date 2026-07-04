@@ -4,7 +4,7 @@ export const sopranoDullness: RuleFn = ({ slices }) => {
   const out: Violation[] = [];
   const sop = slices.map((s) => s.midi[0]).filter((m) => m >= 0);
   for (let i = 1; i < slices.length; i++) {
-    if (slices[i].midi[0] >= 0 && slices[i].midi[0] === slices[i - 1].midi[0]) {
+    if (slices[i].moved[0] && slices[i].midi[0] >= 0 && slices[i].midi[0] === slices[i - 1].midi[0]) {
       out.push({ rule: 'sopranoDullness', slice: i, voices: [0], amount: 0.5, note: 'soprano repeats its note' });
     }
   }

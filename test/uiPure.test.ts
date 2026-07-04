@@ -21,7 +21,7 @@ test('violationRowsHtml sorts by contribution and skips zeros', () => {
 
 test('FitnessChart accumulates history', () => {
   const chart = new FitnessChart();
-  chart.push(100, 200);
-  chart.push(80, 150);
+  chart.push(1, 100, 200);
+  chart.push(2, 80, 150);
   expect(chart.length).toBe(2);
 });

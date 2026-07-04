@@ -9,6 +9,13 @@ export function groupedRules(rules: RuleDef[]): Map<string, RuleDef[]> {
   return groups;
 }
 
+const GROUP_LABELS: Record<string, string> = {
+  voiceLeading: 'Voice leading',
+  harmony: 'Harmony',
+  form: 'Form',
+  melody: 'Melody',
+};
+
 export function initWeightControls(
   root: HTMLElement,
   rules: RuleDef[],
@@ -19,7 +26,7 @@ export function initWeightControls(
   root.textContent = '';
   for (const [group, defs] of groupedRules(rules)) {
     const h = document.createElement('h3');
-    h.textContent = group;
+    h.textContent = GROUP_LABELS[group] ?? group;
     root.appendChild(h);
     for (const def of defs) {
       const row = document.createElement('div');
@@ -32,6 +39,7 @@ export function initWeightControls(
       slider.max = String(def.maxWeight);
       slider.step = '0.5';
       slider.value = String(weights[def.id]);
+      slider.setAttribute('aria-label', def.label);
       const readout = document.createElement('span');
       readout.textContent = String(weights[def.id]);
       slider.oninput = () => {
