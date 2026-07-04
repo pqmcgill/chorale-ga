@@ -5,6 +5,7 @@ import type { GenConfig } from './core/random';
 import { drawPianoRoll } from './ui/pianoRoll';
 import { FitnessChart } from './ui/fitnessChart';
 import { renderViolationTable } from './ui/violationTable';
+import { Player } from './ui/audio';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -15,6 +16,9 @@ const pianoroll = $<HTMLCanvasElement>('pianoroll');
 const chartCanvas = $<HTMLCanvasElement>('chart');
 const violationsEl = $('violations');
 const chart = new FitnessChart();
+const playBtn = $<HTMLButtonElement>('playBtn');
+const stopBtn = $<HTMLButtonElement>('stopBtn');
+const player = new Player();
 
 const worker = new Worker('evolution.worker.js');
 const send = (m: ToWorker) => worker.postMessage(m);
@@ -45,6 +49,7 @@ function onSnapshot(stats: GenerationStats): void {
   chart.push(stats.bestScore, stats.meanScore);
   chart.draw(chartCanvas);
   renderViolationTable(violationsEl, stats.byRule);
+  playBtn.disabled = false;
 }
 
 worker.onmessage = (e: MessageEvent<FromWorker>) => {
@@ -76,3 +81,16 @@ export function setWeights(w: Record<string, number>): void {
   weights = w;
   send({ type: 'setWeights', weights: w });
 }
+
+playBtn.onclick = () => {
+  if (!latestStats) return;
+  player.play(latestStats.best, 76, () => {
+    stopBtn.disabled = true;
+  });
+  stopBtn.disabled = false;
+};
+
+stopBtn.onclick = () => {
+  player.stop();
+  stopBtn.disabled = true;
+};
