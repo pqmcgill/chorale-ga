@@ -212,6 +212,20 @@ All core modules are pure functions; `bun test` covers:
 - **Regression fixtures:** hand-encoded Bach chorale phrases must score well
   under default weights.
 
+## Conscious MVP Descopes (found in final review; spec text above is aspirational for these)
+
+- Playback tone is a single triangle oscillator (not the detuned triangle/sine
+  blend) and schedules the whole piece at once rather than lookahead-windowed —
+  fine at MVP piece lengths.
+- Regression fixture is one hand-verified textbook I–IV–V–I phrase, not encoded
+  Bach chorales (add real Bach phrases as further anchors later).
+- Phrase length is fixed at 8 beats; the UI selects phrase count only.
+- Phrase-end "longer notes" are realized as a playback breath, not genome-level
+  durations.
+- The leading-tone rule penalizes unresolved leading tones in ALL voices on
+  every V→I; the textbook-legal inner-voice frustrated leading tone is not yet
+  exempted (future tuning knob).
+
 ## Future Work (explicitly out of MVP)
 
 - Variable rhythm: unlock split/merge/passing-tone mutations; add dissonance-
