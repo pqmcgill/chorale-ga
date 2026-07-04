@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chorale GA</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside id="sidebar">
+    <h1>Chorale GA</h1>
+    <section class="control-group">
+      <label>Key
+        <select id="keySelect">
+          <option value="0" selected>C</option><option value="2">D</option>
+          <option value="4">E</option><option value="5">F</option>
+          <option value="7">G</option><option value="9">A</option>
+          <option value="11">B</option>
+        </select>
+      </label>
+      <label>Mode
+        <select id="modeSelect">
+          <option value="major" selected>major</option>
+          <option value="minor">minor</option>
+        </select>
+      </label>
+      <label>Phrases (8 beats each)
+        <input id="phrasesInput" type="number" min="1" max="4" value="2" />
+      </label>
+      <label>Population
+        <input id="populationInput" type="number" min="20" max="2000" step="20" value="200" />
+      </label>
+    </section>
+    <section class="control-group">
+      <button id="startBtn">Start evolution</button>
+      <button id="pauseBtn" disabled>Pause</button>
+      <button id="playBtn" disabled>Play</button>
+      <button id="stopBtn" disabled>Stop audio</button>
+    </section>
+    <div id="status">idle</div>
+    <section id="weights"></section>
+  </aside>
+  <main>
+    <canvas id="pianoroll" width="900" height="420"></canvas>
+    <canvas id="chart" width="900" height="160"></canvas>
+    <div id="violations"></div>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
