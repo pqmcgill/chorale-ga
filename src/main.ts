@@ -2,12 +2,14 @@ import { DEFAULT_GA, type GenerationStats } from './core/ga';
 import { defaultWeights } from './core/rules';
 import type { FromWorker, ToWorker } from './worker/protocol';
 import type { GenConfig } from './core/random';
+import { drawPianoRoll } from './ui/pianoRoll';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 const startBtn = $<HTMLButtonElement>('startBtn');
 const pauseBtn = $<HTMLButtonElement>('pauseBtn');
 const status = $('status');
+const pianoroll = $<HTMLCanvasElement>('pianoroll');
 
 const worker = new Worker('evolution.worker.js');
 const send = (m: ToWorker) => worker.postMessage(m);
@@ -34,6 +36,7 @@ function readGenConfig(): GenConfig {
 function onSnapshot(stats: GenerationStats): void {
   latestStats = stats;
   status.textContent = `gen ${stats.generation} — best ${stats.bestScore.toFixed(1)}, mean ${stats.meanScore.toFixed(1)}`;
+  drawPianoRoll(pianoroll, stats.best);
 }
 
 worker.onmessage = (e: MessageEvent<FromWorker>) => {
