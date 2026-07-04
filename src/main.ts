@@ -1,11 +1,12 @@
 import { DEFAULT_GA, type GenerationStats } from './core/ga';
-import { defaultWeights } from './core/rules';
+import { defaultWeights, RULES } from './core/rules';
 import type { FromWorker, ToWorker } from './worker/protocol';
 import type { GenConfig } from './core/random';
 import { drawPianoRoll } from './ui/pianoRoll';
 import { FitnessChart } from './ui/fitnessChart';
 import { renderViolationTable } from './ui/violationTable';
 import { Player } from './ui/audio';
+import { initWeightControls } from './ui/weightControls';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -94,3 +95,5 @@ stopBtn.onclick = () => {
   player.stop();
   stopBtn.disabled = true;
 };
+
+initWeightControls($('weights'), RULES, weights, (w) => setWeights(w));

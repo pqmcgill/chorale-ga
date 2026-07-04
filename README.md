@@ -5,9 +5,8 @@ western harmony and voice-leading rules as its fitness function. Watch a
 population of random noise get bred, mutated, and selected into something
 listenable — live in the browser, with every rule weight under your control.
 
-> **Status:** early design phase. See the
-> [design spec](docs/superpowers/specs/2026-07-04-chorale-ga-design.md) for
-> where this is headed.
+> **Status:** working MVP — homorhythmic chorales. Variable rhythm, MIDI
+> export, and island-model evolution are on the roadmap (see the design spec).
 
 ## The idea
 
@@ -32,7 +31,16 @@ web worker; UI is a single static page — no framework, no runtime dependencies
 
 ## Development
 
-Nothing to run yet. This section will grow as the project does.
+```bash
+bun install
+bun run dev    # build + serve on http://localhost:3000
+bun test       # unit tests for all core modules
+```
+
+Pick a key, hit **Start evolution**, and watch the piano roll organize itself.
+Press **Play** to hear the current best. Every rule in the fitness function has
+a weight slider — drag them mid-run and the population immediately starts
+optimizing for your dialect of the common practice period.
 
 ## Related projects
 
