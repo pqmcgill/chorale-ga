@@ -62,7 +62,15 @@ startBtn.onclick = () => {
   send({
     type: 'start',
     genConfig: readGenConfig(),
-    gaConfig: { ...DEFAULT_GA, populationSize: Number($<HTMLInputElement>('populationInput').value) },
+    gaConfig: {
+      ...DEFAULT_GA,
+      populationSize: Number($<HTMLInputElement>('populationInput').value),
+      rates: {
+        nudge: Number($<HTMLInputElement>('nudgeInput').value),
+        rerandomize: Number($<HTMLInputElement>('rerandomInput').value),
+        revoice: Number($<HTMLInputElement>('revoiceInput').value),
+      },
+    },
     weights,
     seed: (Math.random() * 2 ** 31) | 0,
   });
@@ -85,7 +93,7 @@ export function setWeights(w: Record<string, number>): void {
 
 playBtn.onclick = () => {
   if (!latestStats) return;
-  player.play(latestStats.best, 76, () => {
+  player.play(latestStats.best, Number($<HTMLInputElement>('bpmInput').value), () => {
     stopBtn.disabled = true;
   });
   stopBtn.disabled = false;
